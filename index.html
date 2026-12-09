@@ -3,63 +3,197 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FrostWave</title>
+  <title>FrostWave · FrostSteam Hub</title>
   <style>
+    :root {
+      --bg-0: #060913;
+      --bg-1: #0b1120;
+      --bg-2: #111b2e;
+      --bg-3: #17243d;
+      --line: rgba(125, 211, 252, 0.14);
+      --line-strong: rgba(125, 211, 252, 0.34);
+      --ink-0: #f8fafc;
+      --ink-1: #dbeafe;
+      --ink-2: #94a3b8;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --shadow-glow: 0 0 28px rgba(56, 189, 248, 0.18);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
+    html,
     body {
-      min-height: 100vh;
-      background: #090e1a;
-      color: #f3f6fc;
-      padding: 20px 14px 40px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(139, 92, 246, 0.18), transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 50%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 55%, #070b14 100%);
+      color: var(--ink-0);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
 
-    .card {
-      width: 100%;
-      max-width: 780px;
-      background: #131c2e;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
     }
 
-    .header-row {
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      color: rgba(224, 242, 254, 0.55);
+      user-select: none;
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -24px, 0) rotate(0deg); }
+      50% { transform: translate3d(16px, 50vh, 0) rotate(180deg); }
+      100% { transform: translate3d(-14px, 106vh, 0) rotate(360deg); }
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 14px 64px;
+    }
+
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-glow);
     }
 
-    .tree-icon {
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
       width: 42px;
       height: 42px;
-      border-radius: 10px;
-      background: rgba(30, 168, 102, 0.14);
-      border: 1px solid rgba(30, 168, 102, 0.35);
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22));
+      border: 1px solid var(--line-strong);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 22px;
     }
 
-    .title {
-      font-size: 24px;
+    .brand-title {
+      font-size: 18px;
       font-weight: 800;
-      color: #ffffff;
+      letter-spacing: 0.4px;
+      color: var(--ink-0);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-pill {
+      background: var(--bg-2);
+      color: var(--ink-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--sky);
+      color: var(--ink-0);
+    }
+
+    .main-card {
+      background: linear-gradient(180deg, rgba(17, 27, 46, 0.96) 0%, rgba(12, 19, 34, 0.98) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .garland-strip {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(6, 9, 19, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px currentColor;
+      animation: bulbPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes bulbPulse {
+      0% { opacity: 0.55; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .card-inner {
+      padding: 22px;
+    }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: var(--ink-0);
       margin-right: 4px;
     }
 
-    .chip {
+    .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -67,200 +201,496 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid transparent;
     }
 
-    .chip-ny {
-      background: rgba(46, 204, 113, 0.14);
-      color: #6ef2a5;
-      border-color: rgba(46, 204, 113, 0.35);
-    }
-
-    .chip-online {
+    .badge-winter {
       background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
+      color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.35);
     }
 
-    .chip-timer {
-      background: rgba(124, 77, 255, 0.18);
-      color: #d6c4ff;
-      border-color: rgba(155, 118, 255, 0.45);
+    .badge-online {
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .badge-timer {
+      background: rgba(139, 92, 246, 0.18);
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.45);
       font-variant-numeric: tabular-nums;
     }
 
-    .stats-row {
+    .chances-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 14px;
     }
 
-    .stat-pill {
-      background: #101827;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 8px;
-      padding: 6px 12px;
+    .chance-chip {
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--ink-0);
     }
 
-    .description {
+    .hero-desc {
       font-size: 14px;
-      line-height: 1.55;
-      color: #b4c2dc;
+      color: var(--ink-2);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
       margin-bottom: 20px;
     }
 
-    .buttons-grid {
+    .act-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-0);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+
+    .act-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .act-btn:active {
+      transform: translateY(0);
+    }
+
+    .c-music { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .c-profile { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .c-owner { background: linear-gradient(135deg, #0f766e, #115e59); }
+    .c-box { background: linear-gradient(135deg, #db2777, #9d174d); }
+    .c-steam { background: linear-gradient(135deg, #3b82f6, #1e40af); }
+    .c-ppt2 { background: linear-gradient(135deg, #059669, #065f46); }
+    .c-apk { background: linear-gradient(135deg, #0d9488, #115e59); }
+    .c-bit32 { background: linear-gradient(135deg, #334155, #1e293b); color: #cbd5e1; }
+    .c-ipa { background: linear-gradient(135deg, #e11d48, #9f1239); }
+
+    .pill-num {
+      background: rgba(0, 0, 0, 0.34);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .workspace-panel {
+      background: var(--bg-2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-0);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .btn-ghost {
+      background: var(--bg-3);
+      color: var(--ink-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--sky);
+      color: var(--ink-0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sky), #0284c7);
+      color: #04101c;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--emerald), #047857);
+      color: var(--ink-0);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .input-field {
+      flex: 1;
+      min-width: 190px;
+      background: var(--bg-1);
+      color: var(--ink-0);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+
+    .flex-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 10px 15px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-      display: inline-flex;
       align-items: center;
-      gap: 7px;
+      margin-bottom: 12px;
     }
 
-    .btn-music { background: #3b5bdb; }
-    .btn-owner-profile { background: #6f42c1; }
-    .btn-owner { background: #2b5876; }
-    .btn-box { background: #d63384; }
-    .btn-steam { background: #4c6ef5; }
-    .btn-ppt2 { background: #198754; }
-    .btn-apk { background: #0d9488; }
-    .btn-32bit { background: #374151; color: #e5e7eb; }
-    .btn-ipa { background: #c92a2a; }
-
-    .count-badge {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 2px 7px;
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-1);
+      border: 1px solid var(--line);
       border-radius: 999px;
-      font-size: 11px;
-    }
-
-    .modal-box {
+      overflow: hidden;
+      margin-top: 10px;
       display: none;
-      margin-top: 18px;
-      background: #1b2840;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 15px;
     }
 
-    .modal-top {
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky), var(--emerald));
+      transition: width 0.12s linear;
+    }
+
+    .status-banner {
+      background: var(--bg-1);
+      border-left: 3px solid var(--sky);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--ink-1);
+      margin-top: 10px;
+    }
+
+    .inbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .inbox-item {
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 10px;
     }
 
-    .modal-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .modal-close {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 10px;
+    .log-box {
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
       font-size: 12px;
-      cursor: pointer;
+      color: var(--ink-2);
+      max-height: 150px;
+      overflow-y: auto;
     }
 
-    .modal-text {
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.5;
+    .log-line {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+    }
+
+    .log-line:last-child {
+      border-bottom: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header-row">
-      <div class="tree-icon">🎄</div>
-      <h1 class="title">FrostWave</h1>
-      <span class="chip chip-ny">🎄 Новый год · Лёгкий декор</span>
-      <span class="chip chip-online">• Сервер: Онлайн</span>
-      <span class="chip chip-timer">⏱ Ивент PPT 5: <span id="timer">02:00</span></span>
-    </div>
+  <div class="snow-layer" id="snowLayer"></div>
 
-    <div class="stats-row">
-      <div class="stat-pill">🎁 45% PP2</div>
-      <div class="stat-pill">🔮 0.9% PP3</div>
-    </div>
-
-    <p class="description">
-      Музыкальный плеер, сезонные темы, бокс Poppy Playtime Chapter 5 (ивент кончается через 2 мин, 45% на ППТ 2, 0.9% на код ППТ 3), вход в Steam и загрузка ППТ 2 по коду, входящие сообщения, подарки Premium, Валентинки, панель Owner, APK v4.2, 32-bit Soon и IPA Soon.
-    </p>
-
-    <div class="buttons-grid">
-      <button class="btn btn-music" onclick="showBox('🎵 Музыка', 'Музыкальный плеер и сезонные темы FrostWave.')">🎵 Музыка</button>
-      <button class="btn btn-owner-profile" onclick="showBox('👑 Профиль OWNER', 'Входящие сообщения, подарки Premium и Валентинки.')">👑 Профиль OWNER</button>
-      <button class="btn btn-owner" onclick="showBox('🛡️ Owner', 'Панель Owner (3) активна.')">🛡️ Owner <span class="count-badge">3</span></button>
-      <button class="btn btn-box" onclick="showBox('🎁 Бокс PP5', 'Бокс Poppy Playtime Chapter 5 (3): 45% на ППТ 2, 0.9% на код ППТ 3.')">🎁 Бокс PP5 <span class="count-badge">3</span></button>
-      <button class="btn btn-steam" onclick="showBox('🎮 Steam (PPT FREE)', 'Вход в Steam и бесплатный доступ PPT FREE.')">🎮 Steam (PPT FREE)</button>
-      <button class="btn btn-ppt2" onclick="showBox('⬇️ Качать ППТ 2 в Steam', 'Загрузка ППТ 2 в Steam по коду.')">⬇️ Качать ППТ 2 в Steam</button>
-      <button class="btn btn-apk" onclick="showBox('🤖 APK v4.2', 'Сборка FrostWave APK v4.2.')">🤖 APK v4.2</button>
-      <button class="btn btn-32bit" onclick="showBox('⚙️ 32-bit · Soon', 'Версия 32-bit выйдет скоро.')">⚙️ 32-bit · Soon</button>
-      <button class="btn btn-ipa" onclick="showBox('🍎 IPA v4.2', 'Сборка FrostWave IPA v4.2.')">🍎 IPA v4.2</button>
-    </div>
-
-    <div id="box" class="modal-box">
-      <div class="modal-top">
-        <div id="box-title" class="modal-title"></div>
-        <button class="modal-close" onclick="hideBox()">Закрыть</button>
+  <div class="page-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-logo">❄️</div>
+        <div>
+          <div class="brand-title">FrostWave · FrostSteam</div>
+          <div class="brand-sub">Зимний хаб · Ивент Poppy Playtime Chapter 5</div>
+        </div>
       </div>
-      <div id="box-text" class="modal-text"></div>
+      <nav class="nav-strip">
+        <button class="nav-pill" onclick="setSection('music')">Музыка</button>
+        <button class="nav-pill" onclick="setSection('owner')">Панель Owner</button>
+        <button class="nav-pill" onclick="setSection('apk')">APK (200 МБ)</button>
+        <button class="nav-pill" onclick="setSection('ipa')">IPA (490 МБ)</button>
+      </nav>
+    </header>
+
+    <main class="main-card">
+      <div class="garland-strip" id="garlandStrip"></div>
+
+      <div class="card-inner">
+        <div class="hero-head">
+          <h1 class="hero-title">FrostWave</h1>
+          <span class="badge badge-winter">🎄 Новый год · Лёгкий декор</span>
+          <span class="badge badge-online">• Сервер: Онлайн</span>
+          <span class="badge badge-timer">⏱ Ивент PPT 5: <span id="timerClock">02:00</span></span>
+        </div>
+
+        <div class="chances-bar">
+          <div class="chance-chip">🎁 45% PP2</div>
+          <div class="chance-chip">🔮 0.9% PP3</div>
+          <div class="chance-chip">🤖 APK: 200 МБ · 🍎 IPA: 490 МБ</div>
+        </div>
+
+        <p class="hero-desc">
+          Музыкальный плеер с импортом треков, сезонные темы, бокс Poppy Playtime Chapter 5 (ивент кончается через 2 мин, 45% на ППТ 2, 0.9% на код ППТ 3), вход в Steam и загрузка ППТ 2 по коду, входящие сообщения, подарки Premium, Валентинки, панель Owner, APK v4.2 (200 МБ), 32-bit Soon и IPA v4.2 (490 МБ).
+        </p>
+
+        <div class="actions-grid">
+          <button class="act-btn c-music" onclick="setSection('music')">
+            <span>🎵 Музыка</span>
+            <span class="pill-num" id="musicBadge">OFF</span>
+          </button>
+          <button class="act-btn c-profile" onclick="setSection('profile')">
+            <span>👑 Профиль OWNER</span>
+            <span class="pill-num">VIP</span>
+          </button>
+          <button class="act-btn c-owner" onclick="setSection('owner')">
+            <span>🛡️ Owner</span>
+            <span class="pill-num" id="ownerBadge">3</span>
+          </button>
+          <button class="act-btn c-box" onclick="setSection('box')">
+            <span>🎁 Бокс PP5</span>
+            <span class="pill-num" id="boxBadge">3</span>
+          </button>
+          <button class="act-btn c-steam" onclick="setSection('steam')">
+            <span>🎮 Steam (PPT FREE)</span>
+            <span class="pill-num">FREE</span>
+          </button>
+          <button class="act-btn c-ppt2" onclick="setSection('ppt2')">
+            <span>⬇️ Качать ППТ 2 в Steam</span>
+            <span class="pill-num">DL</span>
+          </button>
+          <button class="act-btn c-apk" onclick="setSection('apk')">
+            <span>🤖 APK v4.2</span>
+            <span class="pill-num">200 МБ</span>
+          </button>
+          <button class="act-btn c-bit32" onclick="setSection('bit32')">
+            <span>⚙️ 32-bit · Soon</span>
+            <span class="pill-num">SOON</span>
+          </button>
+          <button class="act-btn c-ipa" onclick="setSection('ipa')">
+            <span>🍎 IPA v4.2</span>
+            <span class="pill-num">490 МБ</span>
+          </button>
+        </div>
+
+        <section class="workspace-panel" id="workspacePanel">
+          <div class="panel-top">
+            <div>
+              <div class="panel-heading" id="panelTitle">🎵 Музыкальный плеер и импорт песни</div>
+              <div class="panel-sub" id="panelSub">Загрузи аудиофайл с устройства или вставь прямую ссылку на трек</div>
+            </div>
+            <button class="btn-ghost" onclick="resetTimer()">↻ Сброс таймера 02:00</button>
+          </div>
+
+          <div id="dynamicControls"></div>
+
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+
+          <div class="status-banner" id="statusBanner">
+            Готово к работе. Выбери раздел или импортируй трек.
+          </div>
+        </section>
+
+        <div class="log-box" id="activityLog">
+          <div class="log-line">[Система] FrostWave загружен · Сервер онлайн · Таймер 02:00 активен.</div>
+        </div>
+      </div>
+    </main>
+
+    <div class="footer-note">
+      FrostWave Hub · Генерация файлов APK (200 МБ) и IPA (490 МБ) в браузере
     </div>
   </div>
 
-  <script>
-    let sec = 120;
-    const timerEl = document.getElementById("timer");
+  <audio id="audioEngine" preload="metadata"></audio>
 
-    function renderTimer() {
+  <script>
+    const STATE = {
+      section: "music",
+      secondsLeft: 120,
+      boxTries: 3,
+      ownerCount: 3,
+      decorEnabled: true,
+      steamConnected: false,
+      isGenerating: false,
+      currentTrackName: "Трек не выбран",
+      messages: [
+        { from: "FrostSteam Bot", text: "Добро пожаловать в ивент Poppy Playtime Chapter 5!" },
+        { from: "Premium Gift", text: "Доступен подарочный набор Premium и Валентинки." },
+        { from: "Builds Info", text: "APK v4.2 — 200 МБ · IPA v4.2 — 490 МБ." }
+      ],
+      logs: ["[Система] FrostWave загружен · Сервер онлайн · Таймер 02:00 активен."]
+    };
+
+    const audioEngine = document.getElementById("audioEngine");
+    const timerClock = document.getElementById("timerClock");
+    const dynamicControls = document.getElementById("dynamicControls");
+    const statusBanner = document.getElementById("statusBanner");
+    const panelTitle = document.getElementById("panelTitle");
+    const panelSub = document.getElementById("panelSub");
+    const activityLog = document.getElementById("activityLog");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
+
+    function addLog(msg) {
+      const now = new Date();
+      const stamp = now.toTimeString().slice(0, 8);
+      STATE.logs.unshift(`[${stamp}] ${msg}`);
+      if (STATE.logs.length > 25) STATE.logs.pop();
+      activityLog.innerHTML = STATE.logs
+        .map((line) => `<div class="log-line">${escapeHtml(line)}</div>`)
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
+    function setStatus(msg) {
+      statusBanner.textContent = msg;
+      addLog(msg);
+    }
+
+    function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
-      timerEl.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    renderTimer();
+    function renderTimer() {
+      timerClock.textContent = formatTime(STATE.secondsLeft);
+    }
 
-    const interval = setInterval(() => {
-      sec -= 1;
-      if (sec <= 0) {
-        sec = 0;
-        clearInterval(interval);
-        renderTimer();
-        showBox("⏱ Ивент PPT 5", "Ивент Poppy Playtime Chapter 5 завершён.");
+    function resetTimer() {
+      STATE.secondsLeft = 120;
+      renderTimer();
+      setStatus("Таймер ивента PPT 5 сброшен на 02:00.");
+    }
+
+    // Генерация файла заданного размера в мегабайтах (1 МБ = 1024 * 1024 байт)
+    function downloadExactMegabytes(filename, sizeMb, mimeType) {
+      if (STATE.isGenerating) {
+        setStatus("Уже идёт подготовка файла, подожди завершения...");
         return;
       }
-      renderTimer();
-    }, 1000);
 
-    function showBox(title, text) {
-      document.getElementById("box-title").textContent = title;
-      document.getElementById("box-text").textContent = text;
-      document.getElementById("box").style.display = "block";
-    }
+      const totalBytes = sizeMb * 1024 * 1024;
+      const chunkSize = 4 * 1024 * 1024; // куски по 4 МБ для плавной сборки
+      const totalChunks = Math.ceil(totalBytes / chunkSize);
+      const parts = [];
 
-    function hideBox() {
-      document.getElementById("box").style.display = "none";
-    }
-  </script>
-</body>
-</html>
+      const headerText = `FROSTWAVE BUILD PACK | FILE: ${filename} | SIZE: ${sizeMb} MB\n`;
+      const headerBytes = new TextEncoder().encode(headerText);
+      parts.push(headerBytes);
+
+      let writtenBytes = headerBytes.byteLength;
+      let chunkIndex = 0;
+
+      STATE.isGenerating = true;
+      progressWrap.style.display = "block";
+      progressBar.style.width = "0%";
+      setStatus(`Подготовка файла ${filename} (${sizeMb} МБ)... 0%`);
+
+      function stepChunk() {
+        while (chunkIndex < totalChunks && writtenBytes < totalBytes) {
+          const remaining = totalBytes - writtenBytes;
+          const currentSize = Math.min(chunkSize, remaining);
+          const buffer = new Uint8Array(currentSize);
+          parts.push(buffer);
+          writtenBytes += currentSize;
+          chunkIndex += 1;
+
+          // Уступаем поток браузеру каждые 8 чанков (32 МБ), чтобы страница не висла
+          if (chunkIndex % 8 === 0) {
+            const pct = Math.min(99, Math.round((writtenBytes / totalBytes) * 100));
+            progressBar.style.width = `${pct}%`;
+            statusBanner.textContent = `Подготовка файла ${filename} (${sizeMb} МБ)... ${pct}%`;
+            setTimeout(stepChunk, 0);
+            return;
+          }
+        }
+
+        try {
+          const blob = new Blob(parts, { type: mimeType || "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+ 
