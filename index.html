@@ -12,13 +12,6 @@
       --border-soft: rgba(255, 255, 255, 0.12);
       --text-main: #f3f6fc;
       --text-dim: #b4c2dc;
-      --accent-blue: #4da3ff;
-      --accent-green: #1ea866;
-      --accent-purple: #7c4dff;
-      --accent-pink: #e84393;
-      --accent-cyan: #00b894;
-      --accent-red: #d63031;
-      --accent-slate: #3b4b68;
     }
 
     * {
@@ -239,16 +232,63 @@
       color: var(--text-dim);
     }
 
+    .music-tools {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .music-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 180px;
+      background: #0e1624;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
     .action-inline {
-      margin-top: 10px;
       background: #2563eb;
       color: #ffffff;
       border: none;
       border-radius: 7px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .action-soft {
+      background: #2b3a55;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .track-now {
+      font-size: 12px;
+      color: #8be9fd;
+      font-weight: 600;
+    }
+
+    .dl-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6ef2a5;
     }
   </style>
 </head>
@@ -292,10 +332,28 @@
           <button class="btn-close" onclick="closePanel()">Закрыть</button>
         </div>
         <div id="panel-body" class="panel-body"></div>
-        <button id="panel-action" class="action-inline" style="display:none;"></button>
+
+        <div id="music-tools" class="music-tools" style="display:none;">
+          <input id="song-file-input" type="file" accept="audio/*" style="display:none;" onchange="handleSongFile(event)" />
+          <div class="music-row">
+            <button class="action-inline" onclick="document.getElementById('song-file-input').click()">📥 Импорт песни (файл)</button>
+            <button class="action-soft" onclick="togglePlay()">▶️ / ⏸ Пауза</button>
+            <button class="action-soft" onclick="stopSong()">⏹ Стоп</button>
+          </div>
+          <div class="music-row">
+            <input id="song-url-input" class="url-input" type="text" placeholder="Или вставь прямую ссылку на аудио (.mp3 / .ogg)..." />
+            <button class="action-soft" onclick="loadSongUrl()">Загрузить ссылку</button>
+          </div>
+          <div id="track-status" class="track-now">Трек не выбран — нажми «Импорт песни (файл)»</div>
+        </div>
+
+        <button id="panel-action" class="action-inline" style="margin-top:12px; display:none;"></button>
+        <div id="dl-feedback" class="dl-note" style="display:none;"></div>
       </div>
     </div>
   </div>
+
+  <audio id="frost-audio"></audio>
 
   <script>
     const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#ff70a6", "#4cc9f0"];
@@ -336,67 +394,177 @@
     const titleEl = document.getElementById("panel-title");
     const bodyEl = document.getElementById("panel-body");
     const actionBtn = document.getElementById("panel-action");
+    const musicTools = document.getElementById("music-tools");
+    const dlFeedback = document.getElementById("dl-feedback");
+    const audioEl = document.getElementById("frost-audio");
+    const trackStatus = document.getElementById("track-status");
+
+    function triggerFileDownload(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType || "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        dlFeedback.style.display = "block";
+        dlFeedback.textContent = "Файл " + filename + " отправлен на скачивание.";
+      } catch (err) {
+        dlFeedback.style.display = "block";
+        dlFeedback.textContent = "Браузер заблокировал автоскачивание — разреши скачивание файлов для сайта.";
+      }
+    }
+
+    function handleSongFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+      audioEl.src = objectUrl;
+      audioEl.play().catch(() => {});
+      trackStatus.textContent = "Играет файл: " + file.name;
+    }
+
+    function loadSongUrl() {
+      const input = document.getElementById("song-url-input");
+      const url = input.value.trim();
+      if (!url) {
+        trackStatus.textContent = "Сначала вставь ссылку на аудиофайл.";
+        return;
+      }
+      audioEl.src = url;
+      audioEl.play().then(() => {
+        trackStatus.textContent = "Играет по ссылке: " + url;
+      }).catch(() => {
+        trackStatus.textContent = "Не удалось воспроизвести эту ссылку. Проверь прямой адрес файла.";
+      });
+    }
+
+    function togglePlay() {
+      if (!audioEl.src) {
+        trackStatus.textContent = "Сначала импортируй песню с устройства или вставь ссылку.";
+        return;
+      }
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+        trackStatus.textContent = "Воспроизведение включено";
+      } else {
+        audioEl.pause();
+        trackStatus.textContent = "Пауза";
+      }
+    }
+
+    function stopSong() {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      if (audioEl.src) {
+        trackStatus.textContent = "Остановлено";
+      }
+    }
 
     const sections = {
       music: {
         title: "🎵 Музыкальный плеер FrostWave",
-        text: "Сезонный зимний плейлист и звуковые эффекты FrostWave активны. Выбери трек или тему оформления.",
-        actionLabel: "Переключить трек: Winter Synth",
-        actionMsg: "Включён трек: Winter Synth (FrostWave Mix)"
+        text: "Импортируй свою песню с устройства или вставь прямую ссылку на трек.",
+        actionLabel: null
       },
       profile: {
         title: "👑 Профиль OWNER",
         text: "Аккаунт владельца · Статус: Онлайн · Подарки Premium и Валентинки доступны · Входящие сообщения: активно.",
         actionLabel: "Открыть подарки и Валентинки",
-        actionMsg: "Подарки Premium и Валентинки открыты в профиле OWNER"
+        onAction: () => {
+          dlFeedback.style.display = "block";
+          dlFeedback.textContent = "Подарки Premium и Валентинки открыты в профиле OWNER.";
+        }
       },
       owner: {
         title: "🛡️ Панель Owner (3)",
         text: "Активные модули управления (3): сервер онлайн, новогодний лёгкий декор включён, ивент Poppy Playtime Chapter 5 запущен.",
         actionLabel: "Проверить статус сервера",
-        actionMsg: "Сервер FrostWave работает стабильно · Пинг: 18 ms"
+        onAction: () => {
+          dlFeedback.style.display = "block";
+          dlFeedback.textContent = "Сервер FrostWave онлайн · Статус стабилен.";
+        }
       },
       box: {
         title: "🎁 Бокс Poppy Playtime Chapter 5 (3)",
         text: "Доступно попыток: 3. Шансы дропа: 45% на ППТ 2, 0.9% на код ППТ 3. Ивент идёт 2 минуты.",
         actionLabel: "Открыть бокс PP5",
-        actionMsg: "Вы открыли бокс PP5 — удача на вашей стороне!"
+        onAction: () => {
+          const r = Math.random();
+          let reward = "Сезонный новогодний бонус PP5";
+          if (r < 0.009) reward = "Код ППТ 3 (0.9%)";
+          else if (r < 0.459) reward = "ППТ 2 (45%)";
+          dlFeedback.style.display = "block";
+          dlFeedback.textContent = "Выпало из бокса: " + reward;
+        }
       },
       steam: {
         title: "🎮 Steam (PPT FREE)",
         text: "Вход в Steam и бесплатный доступ к пакетам PPT FREE готовы к запуску.",
         actionLabel: "Подключить Steam",
-        actionMsg: "Вход в Steam (PPT FREE) выполнен"
+        onAction: () => {
+          dlFeedback.style.display = "block";
+          dlFeedback.textContent = "Вход в Steam (PPT FREE) выполнен.";
+        }
       },
       ppt2: {
         title: "⬇️ Качать ППТ 2 в Steam",
-        text: "Загрузка ППТ 2 в Steam по коду готова. Введи код или начни загрузку.",
-        actionLabel: "Начать загрузку ППТ 2",
-        actionMsg: "Загрузка ППТ 2 в Steam по коду запущена"
+        text: "Загрузка ППТ 2 в Steam по коду готова. Нажми кнопку ниже для скачивания файла.",
+        actionLabel: "Скачать файл ППТ 2",
+        onAction: () => {
+          triggerFileDownload(
+            "FrostWave_PPT2_Steam_Package.txt",
+            "FrostWave Steam Package - PPT 2\nServer: Online\nEvent: Poppy Playtime Chapter 5\n",
+            "text/plain;charset=utf-8"
+          );
+        }
       },
       apk: {
         title: "🤖 APK v4.2",
-        text: "Сборка FrostWave APK v4.2 для Android готова к установке.",
-        actionLabel: "Подготовить APK v4.2",
-        actionMsg: "Сборка FrostWave APK v4.2 готова"
+        text: "Сборка FrostWave APK v4.2 для Android готова к скачиванию.",
+        actionLabel: "Скачать FrostWave_v4.2.apk",
+        onAction: () => {
+          triggerFileDownload(
+            "FrostWave_v4.2.apk",
+            "FrostWave Android Build v4.2",
+            "application/vnd.android.package-archive"
+          );
+        }
       },
       bit32: {
         title: "⚙️ 32-bit · Soon",
         text: "Поддержка 32-bit версии находится в разработке и выйдет в ближайшем обновлении.",
-        actionLabel: "Подписаться на статус 32-bit",
-        actionMsg: "Вы следите за релизом 32-bit · Soon"
+        actionLabel: "Отметить 32-bit · Soon",
+        onAction: () => {
+          dlFeedback.style.display = "block";
+          dlFeedback.textContent = "32-bit · Soon — статус ожидает релиза.";
+        }
       },
       ipa: {
         title: "🍎 IPA v4.2",
-        text: "Пакет FrostWave IPA v4.2 подготовлен для установки.",
-        actionLabel: "Подготовить IPA v4.2",
-        actionMsg: "Пакет FrostWave IPA v4.2 готов"
+        text: "Пакет FrostWave IPA v4.2 готов к скачиванию.",
+        actionLabel: "Скачать FrostWave_v4.2.ipa",
+        onAction: () => {
+          triggerFileDownload(
+            "FrostWave_v4.2.ipa",
+            "FrostWave iOS Build v4.2",
+            "application/octet-stream"
+          );
+        }
       },
       ended: {
         title: "⏱ Ивент PPT 5 завершён",
         text: "2-минутный таймер ивента Poppy Playtime Chapter 5 подошёл к концу.",
         actionLabel: "Перезапустить таймер (02:00)",
-        actionMsg: "Таймер перезапущен на 02:00"
+        onAction: () => {
+          secondsLeft = 120;
+          updateTimerText();
+          dlFeedback.style.display = "block";
+          dlFeedback.textContent = "Таймер перезапущен на 02:00.";
+        }
       }
     };
 
@@ -405,16 +573,18 @@
       if (!data) return;
       titleEl.textContent = data.title;
       bodyEl.textContent = data.text;
+      dlFeedback.style.display = "none";
+      dlFeedback.textContent = "";
       panelEl.style.display = "block";
-      actionBtn.style.display = "inline-block";
-      actionBtn.textContent = data.actionLabel;
-      actionBtn.onclick = () => {
-        if (key === "ended") {
-          secondsLeft = 120;
-          updateTimerText();
-        }
-        bodyEl.textContent = data.actionMsg;
-      };
+      musicTools.style.display = key === "music" ? "flex" : "none";
+
+      if (data.actionLabel && data.onAction) {
+        actionBtn.style.display = "inline-block";
+        actionBtn.textContent = data.actionLabel;
+        actionBtn.onclick = data.onAction;
+      } else {
+        actionBtn.style.display = "none";
+      }
     }
 
     function closePanel() {
