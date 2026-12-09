@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FrostSteam · FrostWave</title>
+  <title>FrostWave · Новый год · Сервер: Онлайн</title>
   <style>
     :root {
-      --steam-bg-top: #0b1118;
-      --steam-bg-mid: #121c27;
-      --steam-panel: #172331;
-      --steam-card: rgba(24, 38, 53, 0.92);
-      --steam-card-hover: rgba(31, 49, 68, 0.98);
-      --ice-blue: #66c0f4;
-      --ice-glow: rgba(102, 192, 244, 0.28);
-      --steam-green: #5c7e10;
-      --steam-green-hover: #749f14;
-      --text-primary: #e5eef5;
-      --text-secondary: #9fb1c1;
-      --ddlc-accent: #ff69b4;
-      --ddlc-dark: #160914;
+      --bg-outer: #090e1a;
+      --bg-card: #131c2e;
+      --bg-panel: #1b2840;
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text-main: #f3f6fc;
+      --text-dim: #b4c2dc;
+      --accent-blue: #4da3ff;
+      --accent-green: #1ea866;
+      --accent-purple: #7c4dff;
+      --accent-pink: #e84393;
+      --accent-cyan: #00b894;
+      --accent-red: #d63031;
+      --accent-slate: #3b4b68;
     }
 
     * {
@@ -31,370 +31,395 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 20% 10%, rgba(102, 192, 244, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(42, 71, 94, 0.45), transparent 50%),
-        linear-gradient(180deg, var(--steam-bg-top) 0%, var(--steam-bg-mid) 55%, #0d141d 100%);
-      color: var(--text-primary);
-      overflow-x: hidden;
-      position: relative;
+        radial-gradient(circle at 15% 15%, rgba(77, 163, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(124, 77, 255, 0.14), transparent 50%),
+        var(--bg-outer);
+      color: var(--text-main);
+      padding: 20px 14px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
     }
 
-    .snowflakes {
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
+    .frame-wrapper {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
       overflow: hidden;
-      z-index: 1;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .flake {
-      position: absolute;
-      top: -20px;
-      color: rgba(215, 240, 255, 0.55);
-      user-select: none;
-      animation: fall linear infinite;
-    }
-
-    @keyframes fall {
-      0% {
-        transform: translateY(-20px) translateX(0);
-      }
-      50% {
-        transform: translateY(50vh) translateX(14px);
-      }
-      100% {
-        transform: translateY(105vh) translateX(-10px);
-      }
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-    }
-
-    .topbar {
-      background: rgba(9, 14, 21, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(102, 192, 244, 0.2);
-      padding: 12px 18px;
+    .garland {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: space-around;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      padding: 10px 16px;
+      background: #0d1422;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: #ffffff;
+    .bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
     }
 
-    .brand-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ice-blue);
-      background: rgba(102, 192, 244, 0.14);
-      border: 1px solid rgba(102, 192, 244, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.5px;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--steam-panel);
-      color: var(--text-secondary);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 7px 14px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      color: #ffffff;
-      border-color: rgba(102, 192, 244, 0.4);
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(90deg, #214361, #2b587d);
-      color: #ffffff;
-      border-color: var(--ice-blue);
-      box-shadow: 0 0 12px var(--ice-glow);
-    }
-
-    .container {
-      max-width: 980px;
-      margin: 22px auto;
-      padding: 0 16px 48px;
-    }
-
-    .hero-event {
-      background:
-        linear-gradient(125deg, rgba(27, 45, 66, 0.95) 0%, rgba(36, 68, 94, 0.92) 60%, rgba(20, 35, 52, 0.96) 100%);
-      border: 1px solid rgba(102, 192, 244, 0.4);
-      border-radius: 10px;
+    .main-card {
       padding: 22px;
-      margin-bottom: 24px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 18px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
-    .hero-title {
+    .tree-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(30, 168, 102, 0.14);
+      border: 1px solid rgba(30, 168, 102, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .title {
       font-size: 24px;
       font-weight: 800;
       color: #ffffff;
-      margin-bottom: 6px;
+      margin-right: 4px;
     }
 
-    .hero-sub {
-      font-size: 14px;
-      color: var(--text-primary);
-      max-width: 540px;
-      line-height: 1.45;
-    }
-
-    .timer-panel {
-      background: rgba(8, 13, 20, 0.88);
-      border: 1px solid var(--ice-blue);
-      box-shadow: 0 0 18px var(--ice-glow);
-      border-radius: 8px;
-      padding: 14px 20px;
-      text-align: center;
-      min-width: 185px;
-    }
-
-    .timer-caption {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: var(--ice-blue);
-      margin-bottom: 4px;
-    }
-
-    .timer-clock {
-      font-size: 32px;
-      font-weight: 900;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
-    }
-
-    .timer-actions {
-      margin-top: 10px;
-      display: flex;
+    .chip {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      justify-content: center;
-      flex-wrap: wrap;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.1px;
-      color: var(--ice-blue);
+    .chip-ny {
+      background: rgba(46, 204, 113, 0.14);
+      color: #6ef2a5;
+      border-color: rgba(46, 204, 113, 0.35);
+    }
+
+    .chip-online {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chip-timer {
+      background: rgba(124, 77, 255, 0.18);
+      color: #d6c4ff;
+      border-color: rgba(155, 118, 255, 0.45);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 16px;
-    }
-
-    .game-card {
-      background: var(--steam-card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .stat-pill {
+      background: #101827;
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .game-card:hover {
-      transform: translateY(-3px);
-      background: var(--steam-card-hover);
-      border-color: rgba(102, 192, 244, 0.45);
-    }
-
-    .card-banner {
-      height: 124px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-      padding: 14px;
-      text-align: center;
-    }
-
-    .banner-frost {
-      background: linear-gradient(135deg, #162b40 0%, #275378 55%, #193752 100%);
-    }
-
-    .banner-ddlc {
-      background: linear-gradient(135deg, #3b1434 0%, #6b215a 60%, #2d1029 100%);
-    }
-
-    .banner-winter {
-      background: linear-gradient(135deg, #122638 0%, #1f4b66 60%, #153247 100%);
-    }
-
-    .card-content {
-      padding: 16px;
-    }
-
-    .card-name {
-      font-size: 18px;
+      padding: 6px 12px;
+      font-size: 13px;
       font-weight: 700;
       color: #ffffff;
-      margin-bottom: 6px;
     }
 
-    .card-text {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.5;
+    .description {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-dim);
+      margin-bottom: 20px;
     }
 
-    .card-bottom {
-      background: rgba(8, 12, 18, 0.45);
-      padding: 12px 16px;
+    .buttons-grid {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 18px;
     }
 
-    .badge-price {
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 15px;
       font-size: 13px;
       font-weight: 700;
-      color: #b5e31c;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .badge-soon {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ff99cc;
+    .btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
     }
 
-    .btn-green {
-      background: var(--steam-green);
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-music { background: #3b5bdb; }
+    .btn-owner-profile { background: #6f42c1; }
+    .btn-owner { background: #2b5876; }
+    .btn-box { background: #d63384; }
+    .btn-steam { background: #4c6ef5; }
+    .btn-ppt2 { background: #198754; }
+    .btn-apk { background: #0d9488; }
+    .btn-32bit { background: #374151; color: #e5e7eb; }
+    .btn-ipa { background: #c92a2a; }
+
+    .count-badge {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .panel-box {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid rgba(102, 192, 244, 0.28);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .btn-close {
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
       border: none;
-      border-radius: 4px;
-      padding: 8px 14px;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .panel-body {
       font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    .action-inline {
+      margin-top: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame-wrapper">
+    <div class="garland" id="garland"></div>
+
+    <div class="main-card">
+      <div class="header-row">
+        <div class="tree-icon">🎄</div>
+        <h1 class="title">FrostWave</h1>
+        <span class="chip chip-ny">🎄 Новый год · Лёгкий декор</span>
+        <span class="chip chip-online">• Сервер: Онлайн</span>
+        <span class="chip chip-timer">⏱ Ивент PPT 5: <span id="event-timer">02:00</span></span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">🎁 45% PP2</div>
+        <div class="stat-pill">🔮 0.9% PP3</div>
+      </div>
+
+      <p class="description">
+        Музыкальный плеер, сезонные темы, бокс Poppy Playtime Chapter 5 (ивент кончается через 2 мин, 45% на ППТ 2, 0.9% на код ППТ 3), вход в Steam и загрузка ППТ 2 по коду, входящие сообщения, подарки Premium, Валентинки, панель Owner, APK v4.2, 32-bit Soon и IPA Soon.
+      </p>
+
+      <div class="buttons-grid">
+        <button class="btn btn-music" onclick="openPanel('music')">🎵 Музыка</button>
+        <button class="btn btn-owner-profile" onclick="openPanel('profile')">👑 Профиль OWNER</button>
+        <button class="btn btn-owner" onclick="openPanel('owner')">🛡️ Owner <span class="count-badge">3</span></button>
+        <button class="btn btn-box" onclick="openPanel('box')">🎁 Бокс PP5 <span class="count-badge">3</span></button>
+        <button class="btn btn-steam" onclick="openPanel('steam')">🎮 Steam (PPT FREE)</button>
+        <button class="btn btn-ppt2" onclick="openPanel('ppt2')">⬇️ Качать ППТ 2 в Steam</button>
+        <button class="btn btn-apk" onclick="openPanel('apk')">🤖 APK v4.2</button>
+        <button class="btn btn-32bit" onclick="openPanel('bit32')">⚙️ 32-bit · Soon</button>
+        <button class="btn btn-ipa" onclick="openPanel('ipa')">🍎 IPA v4.2</button>
+      </div>
+
+      <div id="info-panel" class="panel-box">
+        <div class="panel-header">
+          <div id="panel-title" class="panel-title">Раздел</div>
+          <button class="btn-close" onclick="closePanel()">Закрыть</button>
+        </div>
+        <div id="panel-body" class="panel-body"></div>
+        <button id="panel-action" class="action-inline" style="display:none;"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#ff70a6", "#4cc9f0"];
+    const garlandEl = document.getElementById("garland");
+    for (let i = 0; i < 18; i++) {
+      const bulb = document.createElement("div");
+      bulb.className = "bulb";
+      const c = colors[i % colors.length];
+      bulb.style.background = c;
+      bulb.style.color = c;
+      garlandEl.appendChild(bulb);
     }
 
-    .btn-green:hover {
-      background: var(--steam-green-hover);
+    let secondsLeft = 120;
+    const timerEl = document.getElementById("event-timer");
+
+    function updateTimerText() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      timerEl.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     }
 
-    .btn-mini {
-      background: #233649;
-      color: var(--text-primary);
-      border: 1px solid rgba(102, 192, 244, 0.25);
-      border-radius: 4px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+    updateTimerText();
+
+    const countdown = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
+        secondsLeft = 0;
+        clearInterval(countdown);
+        updateTimerText();
+        openPanel("ended");
+        return;
+      }
+      updateTimerText();
+    }, 1000);
+
+    const panelEl = document.getElementById("info-panel");
+    const titleEl = document.getElementById("panel-title");
+    const bodyEl = document.getElementById("panel-body");
+    const actionBtn = document.getElementById("panel-action");
+
+    const sections = {
+      music: {
+        title: "🎵 Музыкальный плеер FrostWave",
+        text: "Сезонный зимний плейлист и звуковые эффекты FrostWave активны. Выбери трек или тему оформления.",
+        actionLabel: "Переключить трек: Winter Synth",
+        actionMsg: "Включён трек: Winter Synth (FrostWave Mix)"
+      },
+      profile: {
+        title: "👑 Профиль OWNER",
+        text: "Аккаунт владельца · Статус: Онлайн · Подарки Premium и Валентинки доступны · Входящие сообщения: активно.",
+        actionLabel: "Открыть подарки и Валентинки",
+        actionMsg: "Подарки Premium и Валентинки открыты в профиле OWNER"
+      },
+      owner: {
+        title: "🛡️ Панель Owner (3)",
+        text: "Активные модули управления (3): сервер онлайн, новогодний лёгкий декор включён, ивент Poppy Playtime Chapter 5 запущен.",
+        actionLabel: "Проверить статус сервера",
+        actionMsg: "Сервер FrostWave работает стабильно · Пинг: 18 ms"
+      },
+      box: {
+        title: "🎁 Бокс Poppy Playtime Chapter 5 (3)",
+        text: "Доступно попыток: 3. Шансы дропа: 45% на ППТ 2, 0.9% на код ППТ 3. Ивент идёт 2 минуты.",
+        actionLabel: "Открыть бокс PP5",
+        actionMsg: "Вы открыли бокс PP5 — удача на вашей стороне!"
+      },
+      steam: {
+        title: "🎮 Steam (PPT FREE)",
+        text: "Вход в Steam и бесплатный доступ к пакетам PPT FREE готовы к запуску.",
+        actionLabel: "Подключить Steam",
+        actionMsg: "Вход в Steam (PPT FREE) выполнен"
+      },
+      ppt2: {
+        title: "⬇️ Качать ППТ 2 в Steam",
+        text: "Загрузка ППТ 2 в Steam по коду готова. Введи код или начни загрузку.",
+        actionLabel: "Начать загрузку ППТ 2",
+        actionMsg: "Загрузка ППТ 2 в Steam по коду запущена"
+      },
+      apk: {
+        title: "🤖 APK v4.2",
+        text: "Сборка FrostWave APK v4.2 для Android готова к установке.",
+        actionLabel: "Подготовить APK v4.2",
+        actionMsg: "Сборка FrostWave APK v4.2 готова"
+      },
+      bit32: {
+        title: "⚙️ 32-bit · Soon",
+        text: "Поддержка 32-bit версии находится в разработке и выйдет в ближайшем обновлении.",
+        actionLabel: "Подписаться на статус 32-bit",
+        actionMsg: "Вы следите за релизом 32-bit · Soon"
+      },
+      ipa: {
+        title: "🍎 IPA v4.2",
+        text: "Пакет FrostWave IPA v4.2 подготовлен для установки.",
+        actionLabel: "Подготовить IPA v4.2",
+        actionMsg: "Пакет FrostWave IPA v4.2 готов"
+      },
+      ended: {
+        title: "⏱ Ивент PPT 5 завершён",
+        text: "2-минутный таймер ивента Poppy Playtime Chapter 5 подошёл к концу.",
+        actionLabel: "Перезапустить таймер (02:00)",
+        actionMsg: "Таймер перезапущен на 02:00"
+      }
+    };
+
+    function openPanel(key) {
+      const data = sections[key];
+      if (!data) return;
+      titleEl.textContent = data.title;
+      bodyEl.textContent = data.text;
+      panelEl.style.display = "block";
+      actionBtn.style.display = "inline-block";
+      actionBtn.textContent = data.actionLabel;
+      actionBtn.onclick = () => {
+        if (key === "ended") {
+          secondsLeft = 120;
+          updateTimerText();
+        }
+        bodyEl.textContent = data.actionMsg;
+      };
     }
 
-    .btn-mini:hover {
-      border-color: var(--ice-blue);
-      color: #ffffff;
+    function closePanel() {
+      panelEl.style.display = "none";
     }
-
-    .notice-box {
-      margin-top: 18px;
-      padding: 12px 16px;
-      border-radius: 6px;
-      background: rgba(24, 43, 62, 0.9);
-      border-left: 4px solid var(--ice-blue);
-      color: #ffffff;
-      font-size: 13px;
-      display: none;
-    }
-
-    .library-list {
-      background: var(--steam-card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 18px;
-    }
-
-    .library-item {
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-    }
-
-    .library-item:last-child {
-      border-bottom: none;
-    }
-
-    .ddlc-overlay {
-      display: none;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 50% 15%, rgba(255, 105, 180, 0.24), transparent 55%),
-        linear-gradient(180deg, #240c20 0%, var(--ddlc-dark) 100%);
-      color: #fff0f7;
-      padding: 36px 18px;
-      position: relative;
-      z-index: 5;
-    }
-
-    .ddlc-card {
-      max-width: 640px;
-      margin: 36px auto;
-      background: rgba(26, 10, 23, 0.92);
-      border: 2px solid var(--ddlc-accent);
-      box-shadow: 0 0 36px rgba(255, 105, 180, 0.28);
-      border-radius: 14px;
-      padding: 32px 24px;
-      text-align: center;
-    }
-
-    .ddlc-pill {
-      display: inline-block;
-      background: var(--ddlc-accent);
-      color: #190815;
-      font-weight: 800;
-      font-size: 12px;
-    
+  </script>
+</body>
+</html>
